@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 960px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f9f9f9;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        h1 {
+            color: #1a1a1a;
+            font-size: 2.5rem;
+        }
+        #search-box {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .schedule-container {
+            display: grid;
+            gap: 20px;
+        }
+        .talk, .break {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border-left: 5px solid #007bff;
+        }
+        .break {
+            border-left-color: #6c757d;
+            text-align: center;
+            font-weight: bold;
+        }
+        .talk-time {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #007bff;
+        }
+        .talk-title {
+            font-size: 1.4rem;
+            margin: 10px 0;
+            color: #1a1a1a;
+        }
+        .talk-speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .talk-categories span {
+            display: inline-block;
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Tech Talks Today</h1>
+        <p>A 1-day event filled with technical talks.</p>
+    </header>
+
+    <input type="text" id="search-box" placeholder="Search by category (e.g., JavaScript, Python)...">
+
+    <div id="schedule-container" class="schedule-container"></div>
+
+    <script>
+        const talksData = [
+  {
+    "title": "The Future of JavaScript Frameworks",
+    "speakers": [
+      "Jane Doe"
+    ],
+    "categories": [
+      "JavaScript",
+      "Web Development"
+    ],
+    "duration": 60,
+    "description": "A deep dive into the latest trends and predictions for JavaScript frameworks. We'll explore the pros and cons of the most popular frameworks and what to expect in the coming years."
+  },
+  {
+    "title": "CSS Grid and Flexbox: A Modern Approach to Layout",
+    "speakers": [
+      "John Smith"
+    ],
+    "categories": [
+      "CSS",
+      "Web Design"
+    ],
+    "duration": 60,
+    "description": "Learn how to create complex and responsive layouts with ease using CSS Grid and Flexbox. This talk will cover the fundamentals and advanced techniques for both."
+  },
+  {
+    "title": "Building Scalable APIs with Node.js and Express",
+    "speakers": [
+      "Peter Jones",
+      "Mary Johnson"
+    ],
+    "categories": [
+      "Node.js",
+      "API",
+      "Backend"
+    ],
+    "duration": 60,
+    "description": "An in-depth look at building robust and scalable APIs using Node.js and Express. We'll cover best practices for routing, middleware, and error handling."
+  },
+  {
+    "title": "Introduction to Machine Learning with Python",
+    "speakers": [
+      "Susan Lee"
+    ],
+    "categories": [
+      "Python",
+      "Machine Learning"
+    ],
+    "duration": 60,
+    "description": "A beginner-friendly introduction to the world of machine learning with Python. We'll cover the basic concepts and walk through a simple project."
+  },
+  {
+    "title": "The Importance of Web Accessibility",
+    "speakers": [
+      "David Chen"
+    ],
+    "categories": [
+      "Web Development",
+      "Accessibility"
+    ],
+    "duration": 60,
+    "description": "An essential talk on why web accessibility matters and how to build inclusive websites. We'll cover the WCAG guidelines and practical tips for implementation."
+  },
+  {
+    "title": "State Management in React with Redux and Context API",
+    "speakers": [
+      "Emily White",
+      "Chris Green"
+    ],
+    "categories": [
+      "React",
+      "JavaScript",
+      "State Management"
+    ],
+    "duration": 60,
+    "description": "A comprehensive overview of state management in React. We'll compare and contrast Redux and the Context API, and help you decide which is right for your project."
+  }
+];
+
+        const scheduleContainer = document.getElementById('schedule-container');
+        const searchBox = document.getElementById('search-box');
+
+        function formatTime(date) {
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        }
+
+        function renderSchedule(filter = '') {
+            scheduleContainer.innerHTML = '';
+            let currentTime = new Date('2024-01-01T10:00:00');
+            let talkCounter = 0;
+
+            talksData.forEach((talk, index) => {
+                // Add breaks and lunch
+                if (index > 0) {
+                    const breakDiv = document.createElement('div');
+                    breakDiv.className = 'break';
+                    if (index === 3) {
+                         const breakStartTime = new Date(currentTime);
+                        currentTime.setMinutes(currentTime.getMinutes() + 60);
+                        breakDiv.innerHTML = `${formatTime(breakStartTime)} - ${formatTime(currentTime)}: Lunch Break`;
+                    } else {
+                        const breakStartTime = new Date(currentTime);
+                        currentTime.setMinutes(currentTime.getMinutes() + 10);
+                         breakDiv.innerHTML = `${formatTime(breakStartTime)} - ${formatTime(currentTime)}: Break`;
+                    }
+                    scheduleContainer.appendChild(breakDiv);
+                }
+                
+                const startTime = new Date(currentTime);
+                currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+                const endTime = new Date(currentTime);
+
+                const talkDiv = document.createElement('div');
+                talkDiv.className = 'talk';
+                talkDiv.dataset.talkId = index;
+                
+                const categoriesHTML = talk.categories.map(cat => `<span>${cat}</span>`).join('');
+
+                talkDiv.innerHTML = `
+                    <div class="talk-time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                    <h2 class="talk-title">${talk.title}</h2>
+                    <div class="talk-speakers">By: ${talk.speakers.join(', ')}</div>
+                    <p>${talk.description}</p>
+                    <div class="talk-categories">${categoriesHTML}</div>
+                `;
+
+                const lowerCaseFilter = filter.toLowerCase();
+                const isVisible = talk.categories.some(cat => cat.toLowerCase().includes(lowerCaseFilter));
+                
+                if (!filter || isVisible) {
+                    scheduleContainer.appendChild(talkDiv);
+                } else {
+                     const breakDiv = scheduleContainer.lastChild;
+                     if(breakDiv && breakDiv.classList.contains('break')){
+                        breakDiv.classList.add('hidden');
+                     }
+                }
+            });
+        }
+        
+        function renderFullSchedule() {
+            scheduleContainer.innerHTML = '';
+            let currentTime = new Date('2024-01-01T10:00:00');
+
+            talksData.forEach((talk, index) => {
+                if (index > 0) {
+                    const breakDiv = document.createElement('div');
+                    breakDiv.className = 'break';
+                    const breakStartTime = new Date(currentTime);
+                    const breakDuration = (index === 3) ? 60 : 10;
+                    const breakText = (index === 3) ? "Lunch Break" : "Break";
+                    currentTime.setMinutes(currentTime.getMinutes() + breakDuration);
+                    breakDiv.innerHTML = `${formatTime(breakStartTime)} - ${formatTime(currentTime)}: ${breakText}`;
+                    scheduleContainer.appendChild(breakDiv);
+                }
+
+                const talkDiv = document.createElement('div');
+                talkDiv.className = 'talk';
+                talkDiv.dataset.talkId = index;
+
+                const startTime = new Date(currentTime);
+                currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+                const endTime = new Date(currentTime);
+
+                const categoriesHTML = talk.categories.map(cat => `<span>${cat}</span>`).join('');
+
+                talkDiv.innerHTML = `
+                    <div class="talk-time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                    <h2 class="talk-title">${talk.title}</h2>
+                    <div class="talk-speakers">By: ${talk.speakers.join(', ')}</div>
+                    <p>${talk.description}</p>
+                    <div class="talk-categories">${categoriesHTML}</div>
+                `;
+                scheduleContainer.appendChild(talkDiv);
+            });
+        }
+
+        function filterTalks() {
+            const filter = searchBox.value.toLowerCase();
+            if (!filter) {
+                renderFullSchedule();
+                return;
+            }
+            
+            // Clear schedule and re-render only matching talks and breaks
+            scheduleContainer.innerHTML = '';
+            let currentTime = new Date('2024-01-01T10:00:00');
+            let lastTalkWasVisible = false;
+
+            talksData.forEach((talk, index) => {
+                const isMatch = talk.categories.some(cat => cat.toLowerCase().includes(filter));
+
+                if (isMatch) {
+                    if (index > 0) {
+                       // Add break if it's not the first talk in the filtered list
+                       const breakDiv = document.createElement('div');
+                       breakDiv.className = 'break';
+                       const breakStartTime = new Date(currentTime);
+                       const breakDuration = (index === 3) ? 60 : 10;
+                       const breakText = (index === 3) ? "Lunch Break" : "Break";
+                       currentTime.setMinutes(currentTime.getMinutes() + breakDuration);
+                       breakDiv.innerHTML = `${formatTime(breakStartTime)} - ${formatTime(currentTime)}: ${breakText}`;
+                       
+                       // A bit of a hack to not show a break before the first visible talk
+                       if (scheduleContainer.children.length > 0) {
+                           scheduleContainer.appendChild(breakDiv);
+                       }
+                    }
+
+                    const talkDiv = document.createElement('div');
+                    talkDiv.className = 'talk';
+                    talkDiv.dataset.talkId = index;
+
+                    const startTime = new Date(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+                    const endTime = new Date(currentTime);
+
+                    const categoriesHTML = talk.categories.map(cat => `<span>${cat}</span>`).join('');
+
+                    talkDiv.innerHTML = `
+                        <div class="talk-time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                        <h2 class="talk-title">${talk.title}</h2>
+                        <div class="talk-speakers">By: ${talk.speakers.join(', ')}</div>
+                        <p>${talk.description}</p>
+                        <div class="talk-categories">${categoriesHTML}</div>
+                    `;
+                    scheduleContainer.appendChild(talkDiv);
+                    lastTalkWasVisible = true;
+                } else {
+                    const breakDuration = (index === 3) ? 60 : 10;
+                    currentTime.setMinutes(currentTime.getMinutes() + breakDuration);
+                    currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+                    lastTalkWasVisible = false;
+                }
+            });
+        }
+
+        searchBox.addEventListener('keyup', filterTalks);
+
+        // Initial render
+        renderFullSchedule();
+    </script>
+
+</body>
+</html>
